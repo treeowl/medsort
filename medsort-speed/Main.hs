@@ -1,4 +1,5 @@
 {-# LANGUAGE TypeApplications #-}
+{- options_ghc -ddump-simpl -dsuppress-coercions -dsuppress-coercion-types #-}
 module Main where
 import System.Random
 import Data.Sequence (fromList, index)
@@ -11,10 +12,11 @@ main :: IO ()
 main = do
   input <- newStdGen >>= \gen -> pure $ fromList $ fst $ uniformList @Int (10 ^ (6 :: Int)) gen
   let sorted = incSort input
---  print $ sum sorted
---  print $ product sorted
+  print $ sum sorted
+  print $ product sorted
   print $ sorted `index` (4 * 10 ^ (5 :: Int))
 
+{-
 class Valid a where
     valid :: a -> Bool
 
@@ -36,3 +38,4 @@ instance (Sized a, Valid a) => Valid (Node a) where
 instance Valid a => Valid (Digit a) where
     valid = all valid
 
+-}
