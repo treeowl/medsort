@@ -1,14 +1,14 @@
 {-# LANGUAGE BangPatterns #-}
 {-# language EmptyCase #-}
 module Median where
-import Med5 (Med5, newMed5)
+import Med5 (newMed5)
 import qualified Med5
-import Partitioner (Partitioner, newPartitioner, Chunk (..))
+import Partitioner (newPartitioner, Chunk (..))
 import qualified Partitioner
 import Control.Monad.ST
 import Data.Foldable
 import qualified Data.List as L
-import Data.Primitive.SmallArray
+import SmallArray
 import SeqInternals (size, lookupTree, Place (..))
 import Data.Functor.Compose
 

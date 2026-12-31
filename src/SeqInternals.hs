@@ -5,7 +5,7 @@
 -- testing code.
 module SeqInternals where
 import Data.Sequence.Internal hiding (Sized (..))
-import Data.Primitive.SmallArray (SmallArray, sizeofSmallArray)
+import SmallArray (SmallArray, sizeofSmallArray)
 
 -- We copy this instead of using the native version to avoid an orphan instance for
 -- Sized (SmallArray a). We could also wrap that in a newtype, but it seems like a

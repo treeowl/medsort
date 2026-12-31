@@ -5,13 +5,13 @@
 
 module Med5 (Med5, newMed5, insert, unsafeFreezeMed5) where
 
-import Data.Primitive.SmallArray
-import Data.Primitive.PrimArray
+import SmallArray
+import PrimArray
 import Control.Monad.ST (ST)
 import Data.Foldable (toList)
 import Control.Monad (when)
 import Data.Word (Word32)
-import Data.Primitive.Unlifted.MutVar
+import UnliftedMutVar
 import Data.STRef
 import GHC.Exts (lazy)
 import SeqInternals

@@ -7,23 +7,15 @@
 
 module Arrayer where -- (Arrayer, newArrayer, insert, unsafeToChunks) where
 
-import Data.Primitive.SmallArray
-import Data.Primitive.PrimArray
-import Data.Primitive.Unlifted.MutVar
+import SmallArray
+import PrimArray
+import UnliftedMutVar
 import Data.STRef
 import Control.Monad.ST (ST)
 import SeqInternals
 import Data.Sequence.Internal (FingerTree (..))
 import Control.Monad (when)
 import Partitioner (Chunk (..))
-#if defined(__GLASGOW_HASKELL__)
-import GHC.Exts (noinline)
-#endif
-
-#if !defined(__GLASGOW_HASKELL__)
-noinline :: a -> a
-noinline a = a
-#endif
 
 
 -- A machine for dumping all the elements of a sequence into arrays. We can use this when
@@ -31,8 +23,8 @@ noinline a = a
 -- walk that big tree again.
 data Arrayer s a = Arrayer {
     _size :: !Int  -- The size of each array of elements
-  , _cursor :: !(MutablePrimArray s Int) -- The position within each array we're currently constructing
-  , _in_progress :: !(UnliftedMutVar s (SmallMutableArray s a)) -- The arrays we're currently writing to
+  , _cursor :: !(MutablePrimArray s Int) -- The position within the array we're currently constructing
+  , _in_progress :: !(UnliftedMutVar s (SmallMutableArray s a)) -- The array we're currently writing to
   , _complete :: !(STRef s (FingerTree (SmallArray a))) -- The finished arrays
   }
 
@@ -40,7 +32,6 @@ newArrayer :: Int -> ST s (Arrayer s a)
 newArrayer !sz = do
   cursor <- newPrimArray 1
   writePrimArray cursor 0 0
-  setPrimArray cursor 0 1 0
   msa <- newSmallArray sz (error "uninitialized array element")
   in_progress <- newUnliftedMutVar msa
   complete <- newSTRef EmptyT
@@ -71,7 +62,7 @@ cleanup sz sma Arrayer{_complete = complete, _in_progress = in_progress, _cursor
   do
     complete_list <- readSTRef complete
     sa <- unsafeFreezeSmallArray sma
-    writeSTRef complete $! noinline snocTree complete_list sa
+    writeSTRef complete $! snocTree complete_list sa
     
     new_sma <- newSmallArray sz (error "uninitialized")
     writeUnliftedMutVar in_progress new_sma

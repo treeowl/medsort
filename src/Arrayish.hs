@@ -4,6 +4,7 @@
 {-# LANGUAGE MagicHash #-}
 #endif
 
+
 {- OPTIONS_GHC -ddump-simpl #-}
 
 module Arrayish (incSort, incSortBy) where
@@ -26,7 +27,7 @@ import Med5 (newMed5)
 import Arrayer (newArrayer)
 import qualified Arrayer
 import qualified Med5
-import Data.Primitive.SmallArray
+import SmallArray
 import SeqInternals
 import Control.Monad.ST (runST)
 import MergeSort (sortSplitArray)
@@ -91,8 +92,8 @@ incSortBy cmp s = Seq $ doSort cmp buildItem buildSmallItem (length s) 1 init_pa
   where
     init_parted = partitionSequence cmp s
 
-    buildItem (Single (ChunkSorted ar)) = Elem $! indexSmallArray ar 0
-    buildItem (Single (ChunkUnsorted (Single ar))) = Elem $! indexSmallArray ar 0
+    buildItem (Single (ChunkSorted ar)) = Elem (indexSmallArray ar 0)
+    buildItem (Single (ChunkUnsorted (Single ar))) = Elem (indexSmallArray ar 0)
     buildItem _ = error "Parted is not a singleton at the leaf"
 
     buildSmallItem sa i = Elem $! indexSmallArray (uSmallArrayToSmallArray sa) (uIntToInt i)

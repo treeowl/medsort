@@ -2,7 +2,7 @@
 
 module MergeSort where
 
-import Data.Primitive.SmallArray
+import SmallArray
 import Control.Monad.ST (ST, runST)
 import Control.Monad (unless)
 import SeqInternals (StrictPair (..))
@@ -61,9 +61,6 @@ sortSplitArray cmp ix sa = runST $ do
   where
     sz = sizeofSmallArray sa
 
-freeze :: SmallMutableArray s a -> ST s (SmallArray a)
-freeze sma = getSizeofSmallMutableArray sma >>= freezeSmallArray sma 0
-
 mergeUp :: (a -> a -> Ordering) -> Int -> Int -> SmallMutableArray s a -> SmallMutableArray s a -> ST s ()
 mergeUp cmp sz ps src dst = go 0
   where
@@ -86,13 +83,6 @@ mergeUp cmp sz ps src dst = go 0
         s2 = s1 + ps
         end = s2 + ps
 {-# INLINE mergeUp #-}
-
-mu :: Int -> SmallArray Int -> SmallArray Int
-mu ps sa = runST $ do
-  src <- thawSmallArray sa 0 (sizeofSmallArray sa)
-  dst <- newSmallArray (sizeofSmallArray sa) 10000
-  mergeUp compare (sizeofSmallArray sa) ps src dst
-  unsafeFreezeSmallArray dst
 
 -- | Sorts the portion of the array delimited by [l,u). This is adapted from
 -- vector-algorithms, but skips the special code for sorting up to four elements.
@@ -155,9 +145,11 @@ merge cmp start1 start2 end src dst = do
         v' <- readSmallArray src (i + 1)
         copy (i + 1) v' stop (ix + 1)
 
+{-
 test :: Ord a => Int -> Int -> Int -> a -> SmallArray a -> SmallArray a
 test start1 start2 end initial sa = runST $ do
   src <- thawSmallArray sa 0 (length sa)
   dst <- newSmallArray (length sa) initial
   merge compare start1 start2 end src dst
   unsafeFreezeSmallArray dst
+-}

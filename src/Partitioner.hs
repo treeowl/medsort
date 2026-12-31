@@ -7,9 +7,9 @@
 
 module Partitioner (Chunk (..), Partitioner, newPartitioner, insert, unsafeToChunks) where
 
-import Data.Primitive.SmallArray
-import Data.Primitive.PrimArray
-import Data.Primitive.Unlifted.SmallArray
+import SmallArray
+import PrimArray
+import UnliftedSmallArray
 import Control.Monad.ST (ST)
 import Data.Foldable (for_)
 import Data.Word (Word16)
@@ -17,14 +17,6 @@ import SeqInternals
 import Data.Sequence.Internal (FingerTree (..))
 import Control.Monad (when)
 import Data.Functor.Compose
-#if defined(__GLASGOW_HASKELL__)
-import GHC.Exts (noinline)
-#endif
-
-#if !defined(__GLASGOW_HASKELL__)
-noinline :: a -> a
-noinline a = a
-#endif
 
 data Chunk a
   = ChunkSorted !(SmallArray a)
@@ -60,7 +52,9 @@ newPartitioner !szb !sze _pivot
   = error "Chunk sizes must fit in Word16"
 newPartitioner !szb !sze pivot = do
   cursors <- newPrimArray 3
-  setPrimArray cursors 0 3 0
+  writePrimArray cursors 0 0
+  writePrimArray cursors 1 0
+  writePrimArray cursors 2 0
   in_progress <- unsafeNewSmallUnliftedArray 3
   complete <- newSmallArray 3 EmptyT
   for_ [0..2] (\i -> do
@@ -98,7 +92,7 @@ cleanup ix sz sma Partitioner{_complete = complete, _in_progress = in_progress, 
   do
     complete_list <- readSmallArray complete ix
     sa <- unsafeFreezeSmallArray sma
-    writeSmallArray complete ix $! noinline snocTree complete_list sa
+    writeSmallArray complete ix $! snocTree complete_list sa
     
     new_sma <- newSmallArray sz (error "uninitialized")
     writeSmallUnliftedArray in_progress ix new_sma

@@ -4,9 +4,11 @@ module Main where
 import System.Random
 import Data.Sequence (fromList, index)
 import Arrayish (incSort)
+{-
 import Data.Sequence.Internal
   ( Sized (..), Seq (..), FingerTree (..)
   , Digit (..), Node (..), Elem (..))
+  -}
 
 main :: IO ()
 main = do
